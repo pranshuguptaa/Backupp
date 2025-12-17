@@ -121,49 +121,94 @@ Synced: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
             
             # Extract from nested structure
             vendor_details = invoice_data.get('vendor_details', {})
+            buyer_details = invoice_data.get('buyer_details', {})
             invoice_info = invoice_data.get('invoice_info', {})
             
-            vendor_name = vendor_details.get('vendor_name', 'Unknown Vendor').strip() or 'Unknown Vendor'
+            # Determine if this is a buyer (customer) or vendor invoice
+            # If buyer has a name, create customer contact; otherwise use vendor
+            buyer_name = (buyer_details.get('buyer_name') or '').strip()
+            vendor_name = (vendor_details.get('vendor_name') or '').strip()
+            
+            if buyer_name and buyer_name not in ['null', 'None', '']:
+                # This is a sales invoice - create customer contact
+                contact_name = buyer_name
+                phone = None
+                email = None
+                address = buyer_details.get('buyer_address') or ''
+                gst_vat = buyer_details.get('buyer_gst') or None
+                is_company = False
+            else:
+                # This is a purchase invoice - create vendor contact
+                contact_name = vendor_name or 'Unknown Vendor'
+                phone = (vendor_details.get('phone_no') or '').strip() or None
+                email = (vendor_details.get('email') or '').strip() or None
+                address = vendor_details.get('vendor_address') or ''
+                gst_vat = vendor_details.get('vendor_gst') or None
+                is_company = True
+            
+            # Clean up GST/VAT (remove "NONE" strings)
+            if gst_vat in ['NONE', 'null', 'None', '']:
+                gst_vat = None
+            
             order_no = invoice_info.get('order_no', 'N/A')
             
             # Search for existing partner
-            domain = [('name', '=', vendor_name)]
+            domain = [('name', '=', contact_name)]
             partner_ids = Partner.search(domain, limit=1)
             
             # Prepare invoice note
             invoice_note = self._format_invoice_note(invoice_data)
             
             if partner_ids:
-                # Update existing partner
+                # Update existing partner with invoice
                 partner_id = partner_ids[0]
                 partner = Partner.browse(partner_id)
                 existing_comment = partner.comment or ''
                 updated_comment = f"{existing_comment}\n\n{invoice_note}".strip()
                 
-                Partner.write([partner_id], {'comment': updated_comment})
+                # Update fields if they're currently empty
+                update_vals = {'comment': updated_comment}
+                if not partner.street and address:
+                    update_vals['street'] = address
+                if not partner.vat and gst_vat:
+                    update_vals['vat'] = gst_vat
+                if not partner.phone and phone:
+                    update_vals['phone'] = phone
+                if not partner.email and email:
+                    update_vals['email'] = email
+                
+                Partner.write([partner_id], update_vals)
                 logger.info(f"✓ Updated partner {partner_id} with invoice {order_no}")
             else:
-                # Create new partner
+                # Create new partner with all available information
                 partner_vals = {
-                    'name': vendor_name,
-                    'street': vendor_details.get('vendor_address', ''),
-                    'vat': vendor_details.get('vendor_gst', ''),
-                    'phone': vendor_details.get('phone_no', ''),
-                    'email': vendor_details.get('email', ''),
-                    'is_company': True,
+                    'name': contact_name,
+                    'is_company': is_company,
                     'comment': invoice_note
                 }
                 
-                # Remove empty values
-                partner_vals = {k: v for k, v in partner_vals.items() if v}
+                # Add optional fields if available
+                if address:
+                    partner_vals['street'] = address
+                if gst_vat:
+                    partner_vals['vat'] = gst_vat
+                if phone:
+                    partner_vals['phone'] = phone
+                if email:
+                    partner_vals['email'] = email
+                
+                # Add invoice reference as internal note
+                partner_vals['comment'] = invoice_note
                 
                 partner_id = Partner.create(partner_vals)
-                logger.info(f"✓ Created partner {partner_id} ({vendor_name})")
+                logger.info(f"✓ Created partner {partner_id} ({contact_name})")
             
             return partner_id
         
         except Exception as e:
             logger.error(f"Error syncing to CRM: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
             return None
     
     def sync_json_file(self, json_path: Path) -> Dict:
