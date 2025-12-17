@@ -110,7 +110,7 @@ async function processFile() {
         formData.append('file', selectedFile);
 
         // Call API 1: Upload and Process
-        const response = await fetch(`${API_BASE_URL}/api/upload-process`, {
+        const response = await fetch(`${API_BASE_URL}/api/uploadInvoice`, {
             method: 'POST',
             body: formData
         });
@@ -164,7 +164,7 @@ async function loadExistingFile() {
 // Fetch Results (API 2: Get JSON)
 async function fetchResults() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/get-json/${currentFileId}`);
+        const response = await fetch(`${API_BASE_URL}/api/getInvoiceData/${currentFileId}`);
 
         if (!response.ok) {
             throw new Error(`Failed to fetch JSON: ${response.statusText}`);
@@ -422,8 +422,8 @@ async function saveChanges() {
     try {
         const editedData = collectFormData();
 
-        // Call API 3: Edit JSON
-        const response = await fetch(`${API_BASE_URL}/api/edit-json/${currentFileId}`, {
+        // Call API 3: Submit Data
+        const response = await fetch(`${API_BASE_URL}/api/SubmitData/${currentFileId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
