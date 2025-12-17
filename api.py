@@ -78,7 +78,7 @@ def get_next_file_id() -> int:
     return current_id
 
 
-@app.post("/api/upload-process")
+@app.post("/api/uploadInvoice")
 async def upload_and_process(file: UploadFile = File(...)):
     """
     API 1: Upload file, process through pipeline, store results
@@ -185,7 +185,7 @@ async def upload_and_process(file: UploadFile = File(...)):
         )
 
 
-@app.get("/api/get-json/{file_id}")
+@app.get("/api/getInvoiceData/{file_id}")
 async def get_json(file_id: int):
     """
     API 2: Get JSON file by ID
@@ -235,7 +235,7 @@ async def get_json(file_id: int):
         )
 
 
-@app.put("/api/edit-json/{file_id}")
+@app.put("/api/SubmitData/{file_id}")
 async def edit_json(file_id: int, updated_data: dict = Body(...)):
     """
     API 3: Edit JSON file
@@ -287,9 +287,9 @@ async def root():
         "message": "OCR Invoice Processing API",
         "version": "2.0.0",
         "endpoints": {
-            "upload_process": "POST /api/upload-process",
-            "get_json": "GET /api/get-json/{file_id}",
-            "edit_json": "PUT /api/edit-json/{file_id}",
+            "uploadInvoice": "POST /api/uploadInvoice",
+            "getInvoiceData": "GET /api/getInvoiceData/{file_id}",
+            "SubmitData": "PUT /api/SubmitData/{file_id}",
             "docs": "/docs"
         }
     }

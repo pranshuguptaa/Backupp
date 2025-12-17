@@ -28,8 +28,8 @@ Interactive docs: `http://localhost:8000/docs`
 
 ## API Endpoints
 
-### 1. Upload & Process 
-**POST** `/api/upload-process`
+### 1. Upload Invoice 
+**POST** `/api/uploadInvoice`
 
 Uploads file, processes through complete pipeline, returns HTTP 200 OK.
 
@@ -42,7 +42,7 @@ Uploads file, processes through complete pipeline, returns HTTP 200 OK.
 
 **Request:**
 ```bash
-curl -X POST "http://localhost:8000/api/upload-process" \
+curl -X POST "http://localhost:8000/api/uploadInvoice" \
   -F "file=@invoice.pdf"
 ```
 
@@ -56,14 +56,14 @@ curl -X POST "http://localhost:8000/api/upload-process" \
 
 ---
 
-### 2. Get JSON
-**GET** `/api/get-json/{file_id}`
+### 2. Get Invoice Data
+**GET** `/api/getInvoiceData/{file_id}`
 
 Retrieves processed JSON data by file ID.
 
 **Request:**
 ```bash
-curl "http://localhost:8000/api/get-json/1"
+curl "http://localhost:8000/api/getInvoiceData/1"
 ```
 
 **Response (200 OK):**
@@ -82,14 +82,14 @@ curl "http://localhost:8000/api/get-json/1"
 
 ---
 
-### 3. Edit JSON
-**PUT** `/api/edit-json/{file_id}`
+### 3. Submit Data
+**PUT** `/api/SubmitData/{file_id}`
 
 Updates JSON file with new data.
 
 **Request:**
 ```bash
-curl -X PUT "http://localhost:8000/api/edit-json/1" \
+curl -X PUT "http://localhost:8000/api/SubmitData/1" \
   -H "Content-Type: application/json" \
   -d '{
     "company_details": {
@@ -134,7 +134,7 @@ The counter is stored in `data/.file_counter` and increments with each upload.
 
 ### 1. Upload and Process
 ```bash
-curl -X POST "http://localhost:8000/api/upload-process" \
+curl -X POST "http://localhost:8000/api/uploadInvoice" \
   -F "file=@invoice.pdf"
 ```
 
@@ -142,14 +142,14 @@ Returns: `{"message": "Processing completed successfully", "file_id": 1}`
 
 ### 2. Get Processed JSON
 ```bash
-curl "http://localhost:8000/api/get-json/1"
+curl "http://localhost:8000/api/getInvoiceData/1"
 ```
 
 Returns: Full JSON data
 
 ### 3. Edit JSON (if needed)
 ```bash
-curl -X PUT "http://localhost:8000/api/edit-json/1" \
+curl -X PUT "http://localhost:8000/api/SubmitData/1" \
   -H "Content-Type: application/json" \
   -d @updated_data.json
 ```
@@ -178,7 +178,7 @@ async function uploadInvoice(file) {
   const formData = new FormData();
   formData.append('file', file);
   
-  const response = await fetch('http://localhost:8000/api/upload-process', {
+  const response = await fetch('http://localhost:8000/api/uploadInvoice', {
     method: 'POST',
     body: formData
   });
@@ -189,13 +189,13 @@ async function uploadInvoice(file) {
 
 // 2. Get JSON data
 async function getInvoiceData(fileId) {
-  const response = await fetch(`http://localhost:8000/api/get-json/${fileId}`);
+  const response = await fetch(`http://localhost:8000/api/getInvoiceData/${fileId}`);
   return await response.json();
 }
 
 // 3. Update JSON data
 async function updateInvoiceData(fileId, updatedData) {
-  const response = await fetch(`http://localhost:8000/api/edit-json/${fileId}`, {
+  const response = await fetch(`http://localhost:8000/api/SubmitData/${fileId}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json'
