@@ -79,7 +79,7 @@ def get_next_file_id() -> int:
 
 
 @app.post("/api/uploadInvoice")
-async def upload_and_process(file: UploadFile = File(...)):
+async def uploadInvoice(file: UploadFile = File(...)):
     """
     API 1: Upload file, process through pipeline, store results
     
@@ -186,7 +186,7 @@ async def upload_and_process(file: UploadFile = File(...)):
 
 
 @app.get("/api/getInvoiceData/{file_id}")
-async def get_json(file_id: int):
+async def getInvoiceData(file_id: int):
     """
     API 2: Get JSON file by ID
     
@@ -236,7 +236,7 @@ async def get_json(file_id: int):
 
 
 @app.put("/api/SubmitData/{file_id}")
-async def edit_json(file_id: int, updated_data: dict = Body(...)):
+async def SubmitData(file_id: int, updated_data: dict = Body(...)):
     """
     API 3: Edit JSON file
     
