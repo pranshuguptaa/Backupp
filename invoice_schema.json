@@ -1,0 +1,41 @@
+{
+    "company_details": {
+        "company_name": "string"
+    },
+    "invoice_info": {
+        "invoice_date": "YYYY-MM-DD",
+        "invoice_time": "HH:MM:SS",
+        "order_no": "string",
+        "order_date": "YYYY-MM-DD"
+    },
+    "vendor_details": {
+        "vendor_name": "string",
+        "phone_no": "string",
+        "email": "string",
+        "vendor_gst": "string",
+        "vendor_address": "string"
+    },
+    "buyer_details": {
+        "buyer_name": "string",
+        "buyer_gst": "string",
+        "buyer_address": "string"
+    },
+    "line_items": [
+        {
+            "product_name": "string",
+            "quantity": 0,
+            "total_value": 0.00
+        }
+    ],
+    "financials": {
+        "total_bill": 0.00,
+        "mode_of_payment": "string",
+        "tax_details": {
+            "gst": 0.00,
+            "sgst": 0.00,
+            "ugst": 0.00,
+            "igst": 0.00,
+            "cgst": 0.00
+        }
+    }
+}
