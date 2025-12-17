@@ -1,4 +1,4 @@
-# 📄 OCR Invoice Processing System
+# OCR Invoice Processing System
 
 **Automated end-to-end invoice processing pipeline**: OCR extraction → Intelligent mapping → CRM integration → Quality reporting
 
@@ -7,7 +7,7 @@
 
 ---
 
-## 🚀 Features
+## Features
 
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
@@ -19,7 +19,7 @@
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 - Python 3.8+
@@ -69,17 +69,17 @@ python3 main.py --status
 ### Pipeline Flow
 
 ```
-📥 data/input/invoice.jpg
+data/input/invoice.jpg
     ↓ [OCR - minicpm-v]
-📄 data/ocr_output/invoice_data.txt
+data/ocr_output/invoice_data.txt
     ↓ [Mapper - Llama 3.2]
-📊 data/json_output/invoice.json
+data/json_output/invoice.json
     ↓ [CRM Sync - Odoo]
-☁️  Odoo Partner Record Created
+Odoo Partner Record Created
     ↓ [Archive]
-📦 data/processed/invoice.jpg
+data/processed/invoice.jpg
     ↓ [Quality Report - After Batch]
-📑 report_db/reports/confidence_report_YYYYMMDD_HHMMSS.pdf
+report_db/reports/confidence_report_YYYYMMDD_HHMMSS.pdf
 ```
 
 ---
@@ -88,41 +88,41 @@ python3 main.py --status
 
 ```
 ocr-system/
-├── main.py                      # 🚪 Entry point - Run this!
-├── invoice_schema.json          # 📋 JSON template for extracted data
-├── requirements.txt             # 📦 Python dependencies
+├── main.py                      # Entry point - Run this!
+├── invoice_schema.json          # JSON template for extracted data
+├── requirements.txt             # Python dependencies
 │
-├── config/                      # ⚙️ Configuration
+├── config/                      # Configuration
 │   ├── __init__.py
 │   └── settings.py              # All system settings (paths, models, CRM)
 │
-├── core/                        # 🧠 Main processing modules
+├── core/                        # Main processing modules
 │   ├── __init__.py
 │   ├── image_parser.py          # OCR: Image → Text
 │   ├── mapper.py                # Mapper: Text → JSON (with auto-repair)
 │   ├── crm_connector.py         # CRM: JSON → Odoo
 │   └── main_controller.py       # Orchestrator: Manages entire pipeline
 │
-├── data/                        # 💾 Data directories
-│   ├── input/                   # 📥 Drop invoices here to process
-│   ├── ocr_output/              # 📄 Raw extracted text (debugging)
-│   ├── json_output/             # 📊 Structured JSON data (final output)
-│   └── processed/               # 📦 Auto-archived processed images
+├── data/                        # Data directories
+│   ├── input/                   # Drop invoices here to process
+│   ├── ocr_output/              # Raw extracted text (debugging)
+│   ├── json_output/             # Structured JSON data (final output)
+│   └── processed/               # Auto-archived processed images
 │
-├── report_db/                   # 📊 Quality reporting & monitoring
+├── report_db/                   # Quality reporting & monitoring
 │   ├── __init__.py
 │   ├── calculate_extraction.py # Calculate confidence scores (0-100%)
 │   ├── view_data.py             # View scores in terminal
 │   ├── generate_pdf_report.py  # Generate color-coded PDF reports
-│   └── reports/                 # 📑 Generated PDF reports (timestamped)
+│   └── reports/                 # Generated PDF reports (timestamped)
 │
-├── docker-compose.yml           # 🐳 Odoo CRM deployment (optional)
-└── setup_crm.py                 # 🔧 Odoo CRM setup script
+├── docker-compose.yml           # Odoo CRM deployment (optional)
+└── setup_crm.py                 # Odoo CRM setup script
 ```
 
 ---
 
-## 🔧 Configuration
+## Configuration
 
 All settings in **`config/settings.py`**:
 
@@ -159,7 +159,7 @@ PROCESSING_CONFIG = {
 
 ---
 
-## 💡 Usage Examples
+## Usage Examples
 
 ### 1. Batch Processing
 
@@ -233,7 +233,7 @@ print(f"Partner ID: {result['partner_id']}")
 
 ---
 
-## 📊 Output Data Structure
+## Output Data Structure
 
 Extracted invoices follow this JSON schema (`invoice_schema.json`):
 
@@ -300,7 +300,7 @@ The system automatically calculates **confidence scores** (0-100%) based on:
 
 ---
 
-## 🔍 Advanced Features
+## Advanced Features
 
 ### JSON Auto-Repair
 
@@ -319,7 +319,7 @@ The mapper includes intelligent JSON repair:
 
 ---
 
-## 🐳 Optional: Deploy Odoo CRM
+## Optional: Deploy Odoo CRM
 
 ```bash
 # Start Odoo + PostgreSQL via Docker
@@ -334,7 +334,7 @@ open http://localhost:8069
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Issue: "No module named 'ollama'"
 ```bash
@@ -364,7 +364,7 @@ sudo service postgresql start   # Linux
 
 ---
 
-## 📋 Requirements
+## Requirements
 
 | Dependency | Version | Purpose |
 |------------|---------|---------|
@@ -377,7 +377,7 @@ sudo service postgresql start   # Linux
 
 ---
 
-## 🎓 How It Works
+## How It Works
 
 1. **OCR Stage**: Vision model (minicpm-v) reads invoice image and extracts raw text
 2. **Mapping Stage**: Llama LLM intelligently extracts structured fields into JSON
@@ -386,28 +386,3 @@ sudo service postgresql start   # Linux
 5. **Archive**: Moves processed images to prevent reprocessing
 6. **Quality Report**: Calculates scores and generates PDF (batch mode only)
 
----
-
-## 📝 License
-
-MIT License - See LICENSE file for details
-
----
-
-## 🤝 Contributing
-
-Contributions welcome! This system is modular and extensible:
-- Add new OCR models in `core/image_parser.py`
-- Customize JSON schema in `invoice_schema.json`
-- Add new CRM integrations in `core/crm_connector.py`
-- Extend reporting in `report_db/`
-
----
-
-## 📞 Support
-
-For issues or questions:
-1. Check `data/ocr_output/` for OCR quality
-2. Review `data/json_output/` for mapping accuracy
-3. Check logs for detailed error messages
-4. Review `report_db/reports/` for quality metrics
