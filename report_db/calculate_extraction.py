@@ -175,6 +175,7 @@ def process_files(conn, input_folder=None):
                 # However, for now, specific logic: "percentage of data extracted... filled fields in input... vs total fields in template"
                 
                 score = (filled / template_total) * 100 if template_total > 0 else 0
+                score = min(score, 100.0)  # Cap at 100%
                 score = round(score, 2)
                 
                 print(f"Processing {filename}: Score = {score}%")
