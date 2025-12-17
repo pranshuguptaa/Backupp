@@ -256,7 +256,7 @@ async function processFile() {
         const formData = new FormData();
         formData.append('file', selectedFile);
 
-        const response = await fetch(`${API_BASE_URL}/api/uploadInvoice`, {
+        const response = await fetch(`${API_BASE_URL}/api/upload-process`, {
             method: 'POST',
             body: formData
         });

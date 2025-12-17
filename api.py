@@ -17,7 +17,6 @@ import aiofiles
 from core.image_parser import ImageParser
 from core.mapper import InvoiceMapper
 from report_db.calculate_extraction import setup_database, process_files
-from report_db.generate_pdf_report import generate_pdf_report
 from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR
 
 # Configure logging
@@ -78,8 +77,8 @@ def get_next_file_id() -> int:
     return current_id
 
 
-@app.post("/api/uploadInvoice")
-async def uploadInvoice(file: UploadFile = File(...)):
+@app.post("/api/upload-process")
+async def upload_and_process(file: UploadFile = File(...)):
     """
     API 1: Upload file, process through pipeline, store results
     
@@ -156,11 +155,6 @@ async def uploadInvoice(file: UploadFile = File(...)):
             # Process the JSON file
             process_files(conn, input_folder=JSON_OUTPUT_DIR)
             logger.info("✓ Score calculated and stored in database")
-            
-            # Generate PDF report
-            report_path = generate_pdf_report()
-            if report_path:
-                logger.info(f"✓ PDF report generated: {report_path}")
         finally:
             conn.close()
         
@@ -185,8 +179,8 @@ async def uploadInvoice(file: UploadFile = File(...)):
         )
 
 
-@app.get("/api/getInvoiceData/{file_id}")
-async def getInvoiceData(file_id: int):
+@app.get("/api/get-json/{file_id}")
+async def get_json(file_id: int):
     """
     API 2: Get JSON file by ID
     
@@ -235,8 +229,8 @@ async def getInvoiceData(file_id: int):
         )
 
 
-@app.put("/api/SubmitData/{file_id}")
-async def SubmitData(file_id: int, updated_data: dict = Body(...)):
+@app.put("/api/edit-json/{file_id}")
+async def edit_json(file_id: int, updated_data: dict = Body(...)):
     """
     API 3: Edit JSON file
     
@@ -287,9 +281,9 @@ async def root():
         "message": "OCR Invoice Processing API",
         "version": "2.0.0",
         "endpoints": {
-            "uploadInvoice": "POST /api/uploadInvoice",
-            "getInvoiceData": "GET /api/getInvoiceData/{file_id}",
-            "SubmitData": "PUT /api/SubmitData/{file_id}",
+            "upload_process": "POST /api/upload-process",
+            "get_json": "GET /api/get-json/{file_id}",
+            "edit_json": "PUT /api/edit-json/{file_id}",
             "docs": "/docs"
         }
     }

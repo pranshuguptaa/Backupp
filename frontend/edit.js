@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Fetch Invoice Data
 async function fetchInvoiceData() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/getInvoiceData/${currentFileId}`);
+        const response = await fetch(`${API_BASE_URL}/api/get-json/${currentFileId}`);
 
         if (!response.ok) {
             throw new Error(`Failed to fetch invoice: ${response.statusText}`);
@@ -284,7 +284,7 @@ async function saveChanges() {
     try {
         const editedData = collectFormData();
 
-        const response = await fetch(`${API_BASE_URL}/api/SubmitData/${currentFileId}`, {
+        const response = await fetch(`${API_BASE_URL}/api/edit-json/${currentFileId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
