@@ -152,26 +152,39 @@ async def upload_and_process(file: UploadFile = File(...)):
                 detail="Database connection failed"
             )
         
+        
+        confidence_score = 0.0
         try:
-            # Process the JSON file
+            # Process the JSON file - this calculates, stores, and COMMITS the score
             process_files(conn, input_folder=JSON_OUTPUT_DIR)
             logger.info("✓ Score calculated and stored in database")
+            
+            # NOW retrieve the score that was just committed
+            cur = conn.cursor()
+            json_file_path = str((JSON_OUTPUT_DIR / f"{file_id}.json").resolve())
+            cur.execute("SELECT score FROM json_confidence_scores WHERE file_path = %s", (json_file_path,))
+            result = cur.fetchone()
+            confidence_score = float(result[0]) if result else 0.0
+            logger.info(f"Retrieved confidence score: {confidence_score}%")
             
             # Generate PDF report
             report_path = generate_pdf_report()
             if report_path:
                 logger.info(f"✓ PDF report generated: {report_path}")
-        finally:
+        except Exception as e:
+            logger.error(f"Error in score calculation: {e}")
+            confidence_score = 0.0
             conn.close()
         
         logger.info(f"Pipeline completed for file ID: {file_id}")
         
-        # Return HTTP 200 OK with file ID
+        # Return HTTP 200 OK with file ID and confidence score
         return JSONResponse(
             status_code=status.HTTP_200_OK,
             content={
                 "message": "Processing completed successfully",
-                "file_id": file_id
+                "file_id": file_id,
+                "confidence_score": confidence_score
             }
         )
     

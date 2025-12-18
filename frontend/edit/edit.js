@@ -31,9 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInvoiceId.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') navigateToId();
     });
-    // Get file ID from URL parameter
+    // Get file ID from URL parameter (support both 'id' and 'fileId' for compatibility)
     const urlParams = new URLSearchParams(window.location.search);
-    currentFileId = urlParams.get('id');
+    currentFileId = urlParams.get('id') || urlParams.get('fileId');
 
     if (!currentFileId) {
         formContainer.innerHTML = `
