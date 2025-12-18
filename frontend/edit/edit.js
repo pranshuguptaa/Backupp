@@ -324,27 +324,38 @@ async function saveChanges() {
 
 // Show Success
 function showSuccess(message) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
+    // Create full-screen success overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
         background: linear-gradient(135deg, #10b981, #059669);
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-        animation: slideIn 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease;
     `;
-    notification.textContent = message;
 
-    document.body.appendChild(notification);
+    overlay.innerHTML = `
+        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="margin-bottom: 2rem; animation: scaleIn 0.5s ease;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <h1 style="color: white; font-size: 3rem; margin: 0 0 1rem 0; font-weight: 700; text-align: center;">${message}</h1>
+        <p style="color: rgba(255, 255, 255, 0.95); font-size: 1.25rem; margin: 0;">Redirecting to upload page...</p>
+    `;
 
+    document.body.appendChild(overlay);
+
+    // Redirect to upload page after 2 seconds
     setTimeout(() => {
-        notification.style.animation = 'slideOut 0.3s ease';
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
+        window.location.href = '/';
+    }, 2000);
 }
 
 // Navigation Functions
@@ -402,6 +413,14 @@ style.textContent = `
     @keyframes slideOut {
         from { transform: translateX(0); opacity: 1; }
         to { transform: translateX(100%); opacity: 0; }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+        from { transform: scale(0); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
     }
 `;
 document.head.appendChild(style);
