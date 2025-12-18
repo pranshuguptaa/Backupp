@@ -68,6 +68,16 @@ function setupEventListeners() {
     const cameraBtn = document.getElementById('cameraBtn');
     cameraBtn.addEventListener('click', openCamera);
 
+    // Navbar Search Invoice by ID
+    const navSearchBtn = document.getElementById('navSearchInvoiceBtn');
+    const navSearchInput = document.getElementById('navSearchInvoiceId');
+    if (navSearchBtn && navSearchInput) {
+        navSearchBtn.addEventListener('click', navigateToInvoice);
+        navSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') navigateToInvoice();
+        });
+    }
+
     // Load existing file
     loadBtn.addEventListener('click', loadExistingFile);
     loadFileId.addEventListener('keypress', (e) => {
@@ -228,6 +238,19 @@ function updateUploadArea() {
     uploadText.textContent = `Selected: ${selectedFile.name}`;
     uploadText.style.color = '#6366f1';
 }
+
+// Navigate to Invoice by ID
+function navigateToInvoice() {
+    const invoiceId = document.getElementById('navSearchInvoiceId').value;
+
+    if (!invoiceId || invoiceId < 1) {
+        alert('Please enter a valid invoice ID');
+        return;
+    }
+
+    window.location.href = `/edit?id=${invoiceId}`;
+}
+
 
 // Process File
 async function processFile() {
