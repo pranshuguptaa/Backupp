@@ -17,6 +17,7 @@ import aiofiles
 from core.image_parser import ImageParser
 from core.mapper import InvoiceMapper
 from report_db.calculate_extraction import setup_database, process_files
+from report_db.generate_pdf_report import generate_pdf_report
 from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR
 
 # Configure logging
@@ -155,6 +156,11 @@ async def upload_and_process(file: UploadFile = File(...)):
             # Process the JSON file
             process_files(conn, input_folder=JSON_OUTPUT_DIR)
             logger.info("✓ Score calculated and stored in database")
+            
+            # Generate PDF report
+            report_path = generate_pdf_report()
+            if report_path:
+                logger.info(f"✓ PDF report generated: {report_path}")
         finally:
             conn.close()
         
