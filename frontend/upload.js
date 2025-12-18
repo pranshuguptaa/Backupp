@@ -265,7 +265,6 @@ async function processFile() {
 
         const result = await response.json();
         const fileId = result.file_id;
-        const confidenceScore = result.confidence_score || 0;
 
         // Update button to show processing
         uploadBtn.innerHTML = `
@@ -282,29 +281,17 @@ async function processFile() {
         await sleep(500);
         updateStatus(3, 'completed', 'JSON mapping complete');
         await sleep(500);
-        updateStatus(4, 'completed', `Score calculated: ${confidenceScore}%`);
+        updateStatus(4, 'completed', 'Score calculated and stored');
 
         processingIndicator.style.display = 'none';
 
-        // Check confidence score
-        if (confidenceScore < 50) {
-            // Show low confidence warning
-            await sleep(1000);
-            showError(`Low confidence score (${confidenceScore}%). Please reupload a clearer image.`);
+        // Show success and redirect
+        await sleep(1000);
+        showSuccess('Processing complete! Redirecting to edit page...');
 
-            // Redirect to upload page after 3 seconds
-            setTimeout(() => {
-                window.location.href = '/';
-            }, 3000);
-        } else {
-            // Show success and redirect to edit page
-            await sleep(1000);
-            showSuccess('Processing complete! Redirecting to edit page...');
-
-            setTimeout(() => {
-                window.location.href = `/edit?id=${fileId}`;
-            }, 1500);
-        }
+        setTimeout(() => {
+            window.location.href = `/edit?id=${fileId}`;
+        }, 1500);
 
     } catch (error) {
         console.error('Processing error:', error);
@@ -362,30 +349,6 @@ function showSuccess(message) {
         top: 20px;
         right: 20px;
         background: linear-gradient(135deg, #10b981, #059669);
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-        animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-
-    document.body.appendChild(notification);
-
-    setTimeout(() => {
-        notification.style.animation = 'slideOut 0.3s ease';
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
-}
-
-function showError(message) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: linear-gradient(135deg, #ef4444, #dc2626);
         color: white;
         padding: 1rem 1.5rem;
         border-radius: 8px;
