@@ -335,8 +335,10 @@ body {
 }
 
 .results-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto auto auto auto;
     gap: 0.75rem;
+    align-items: center;
     flex-wrap: wrap;
 }
 
@@ -690,9 +692,16 @@ body {
     }
 
     .results-actions {
+        display: flex;
         width: 100%;
-        flex-direction: column;
+        flex-direction: row;
+        flex-wrap: wrap;
         gap: 0.5rem;
+    }
+
+    .results-actions>* {
+        flex: 1 1 auto;
+        min-width: fit-content;
     }
 
     .file-id-badge {
