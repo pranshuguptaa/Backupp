@@ -75,7 +75,7 @@ echo "🐳 Step 2: Starting Docker Services (Odoo + CRM)..."
 echo "-----------------------------------"
 
 # Start Docker services
-if docker ps | grep -q "ocr-system"; then
+if docker ps | grep -q "odoo_crm"; then
     echo -e "${GREEN}✓${NC} Docker containers already running"
 else
     echo "Starting Odoo and PostgreSQL containers..."
@@ -84,7 +84,7 @@ else
     echo "Waiting for Odoo to initialize (30 seconds)..."
     sleep 30
     
-    if docker ps | grep -q "ocr-system"; then
+    if docker ps | grep -q "odoo_crm"; then
         echo -e "${GREEN}✓${NC} Odoo CRM running on http://localhost:8069"
     else
         echo -e "${RED}✗${NC} Failed to start Docker containers"
