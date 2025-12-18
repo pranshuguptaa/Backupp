@@ -7,8 +7,6 @@ const fileInput = document.getElementById('fileInput');
 const uploadBtn = document.getElementById('uploadBtn');
 const statusSection = document.getElementById('statusSection');
 const processingIndicator = document.getElementById('processingIndicator');
-const loadBtn = document.getElementById('loadBtn');
-const loadFileId = document.getElementById('loadFileId');
 
 // State
 let selectedFile = null;
