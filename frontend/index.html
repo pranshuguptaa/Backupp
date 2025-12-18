@@ -26,20 +26,19 @@
             </a>
             <div class="navbar-nav">
                 <!-- Search Invoice by ID -->
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <input type="number" id="navSearchInvoiceId" placeholder="Enter Invoice"
-                        style="width: 120px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; font-size: 0.875rem; background: var(--card-bg); color: var(--text);">
+                <div style="display: flex; gap: 0; align-items: stretch; max-width: 200px; flex-shrink: 1;">
+                    <input type="text" id="navSearchInvoiceId" placeholder="Enter Invoice" pattern="[0-9]*"
+                        inputmode="numeric"
+                        style="flex: 0 0 80%; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-right: none; border-radius: 8px 0 0 8px; font-size: 0.875rem; background: var(--card-bg); color: var(--text); min-width: 0;">
                     <button class="btn btn-secondary" id="navSearchInvoiceBtn"
-                        style="padding: 0.5rem 1rem; min-width: auto;">
+                        style="flex: 0 0 20%; padding: 0.5rem; min-width: auto; font-size: 0.875rem; border-radius: 0 8px 8px 0; border-left: none; display: flex; align-items: center; justify-content: center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <circle cx="11" cy="11" r="8"></circle>
                             <path d="m21 21-4.35-4.35"></path>
                         </svg>
-                        Go
                     </button>
                 </div>
-                <span style="color: var(--text-muted); font-size: 0.875rem;">Upload Page</span>
             </div>
         </nav>
 
@@ -204,7 +203,6 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>Powered by Ollama OCR & FastAPI | Auto-incrementing File IDs</p>
         </footer>
     </div>
 

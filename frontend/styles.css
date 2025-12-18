@@ -642,6 +642,21 @@ body {
         font-size: 0.8125rem;
     }
 
+    /* Navbar search - make it full width on mobile */
+    .navbar-nav>div {
+        width: 100%;
+    }
+
+    .navbar-nav input[type="text"] {
+        flex: 1;
+        font-size: 0.875rem !important;
+    }
+
+    .navbar-nav button {
+        justify-content: center;
+    }
+
+
     .theme-toggle {
         top: 0.75rem;
         right: 0.75rem;
