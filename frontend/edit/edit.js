@@ -19,16 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', toggleTheme);
 
-    // Setup navigation buttons
+    // Setup navigation buttons (in action bar)
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
-    const navPrevBtn = document.getElementById('navPrevBtn');
-    const navNextBtn = document.getElementById('navNextBtn');
+    const searchInvoiceBtn = document.getElementById('searchInvoiceBtn');
+    const searchInvoiceId = document.getElementById('searchInvoiceId');
 
     prevBtn.addEventListener('click', navigateToPrevious);
     nextBtn.addEventListener('click', navigateToNext);
-    navPrevBtn.addEventListener('click', navigateToPrevious);
-    navNextBtn.addEventListener('click', navigateToNext);
+    searchInvoiceBtn.addEventListener('click', navigateToId);
+    searchInvoiceId.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') navigateToId();
+    });
     // Get file ID from URL parameter
     const urlParams = new URLSearchParams(window.location.search);
     currentFileId = urlParams.get('id');
@@ -375,6 +377,18 @@ function navigateToNext() {
         window.location.href = `/edit?id=${nextId}`;
     }
 }
+
+function navigateToId() {
+    const invoiceId = document.getElementById('searchInvoiceId').value;
+
+    if (!invoiceId || invoiceId < 1) {
+        alert('Please enter a valid invoice ID');
+        return;
+    }
+
+    window.location.href = `/edit?id=${invoiceId}`;
+}
+
 
 // Theme Management
 function initializeTheme() {

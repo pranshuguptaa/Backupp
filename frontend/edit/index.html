@@ -42,18 +42,6 @@
                     </svg>
                     Documents
                 </a>
-                <button class="nav-btn" id="navPrevBtn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                    Previous
-                </button>
-                <button class="nav-btn" id="navNextBtn">
-                    Next
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </button>
             </div>
         </nav>
 
@@ -100,6 +88,22 @@
                     <h2 class="section-title">Invoice Data</h2>
                     <div class="results-actions">
                         <span class="file-id-badge">File ID: <strong id="currentFileId">-</strong></span>
+
+                        <!-- Search Invoice by ID -->
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="number" id="searchInvoiceId" placeholder="Go to ID..."
+                                style="width: 120px; padding: 0.5rem 0.75rem; border: 2px solid var(--border); border-radius: 8px; font-size: 0.875rem;">
+                            <button class="btn btn-secondary" id="searchInvoiceBtn"
+                                style="padding: 0.5rem 1rem; min-width: auto;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <path d="m21 21-4.35-4.35"></path>
+                                </svg>
+                                Go
+                            </button>
+                        </div>
+
                         <button class="btn btn-secondary" id="prevBtn">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2">
