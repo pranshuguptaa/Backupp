@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 # Base paths
-BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent.parent  # backend/config/settings.py -> ocr-system/
 DATA_DIR = BASE_DIR / "data"
 
 # Data directories

@@ -164,9 +164,10 @@ echo "🎯 Step 6: Starting Backend (FastAPI)..."
 echo "-----------------------------------"
 cd "$(dirname "$0")"
 
-# Start backend in background
-python3 -m uvicorn api:app --host 0.0.0.0 --port 8000 --reload > logs/backend.log 2>&1 &
+# Start backend in background - run from backend/ folder
+cd backend && python3 -m uvicorn api:app --host 0.0.0.0 --port 8000 --reload > ../logs/backend.log 2>&1 &
 BACKEND_PID=$!
+cd ..
 sleep 3
 
 # Check if backend started successfully
