@@ -1,7 +1,8 @@
+version: '3.8'
 
 services:
-  # PostgreSQL Database for Odoo
-  db:
+  # PostgreSQL Database for Odoo CRM
+  odoo-db:
     image: postgres:15
     container_name: odoo_db
     environment:
@@ -10,34 +11,121 @@ services:
       POSTGRES_DB: postgres
     volumes:
       - odoo-db-data:/var/lib/postgresql/data
-    restart: unless-stopped
     networks:
-      - odoo-network
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U odoo" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Database for Reports
+  reports-db:
+    image: postgres:15
+    container_name: reports_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: payas@2000
+      POSTGRES_DB: postgres
+    volumes:
+      - reports-db-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Odoo CRM
   odoo:
     image: odoo:17
     container_name: odoo_crm
     depends_on:
-      - db
+      odoo-db:
+        condition: service_healthy
     ports:
       - "8069:8069"
     environment:
-      HOST: db
+      HOST: odoo-db
       USER: odoo
       PASSWORD: odoo
     volumes:
       - odoo-data:/var/lib/odoo
       - ./odoo-config:/etc/odoo
       - ./odoo-addons:/mnt/extra-addons
-    restart: unless-stopped
     networks:
-      - odoo-network
+      - app-network
+
+  # Ollama AI Service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama_service
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:11434/api/version" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ocr_backend
+    depends_on:
+      reports-db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+      - DB_HOST=reports-db
+      - DB_PORT=5432
+      - DB_NAME=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=payas@2000
+      - ODOO_HOST=odoo
+      - ODOO_PORT=8069
+      - ODOO_DB=postgres
+      - ODOO_USER=admin
+      - ODOO_PASSWORD=admin
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ocr_frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+    restart: unless-stopped
 
 volumes:
   odoo-db-data:
+  reports-db-data:
   odoo-data:
+  ollama-models:
+
 
 networks:
-  odoo-network:
+  app-network:
     driver: bridge

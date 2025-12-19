@@ -1,0 +1,5 @@
+# Add to frontend/.dockerignore
+.DS_Store
+*.log
+node_modules/
+.git/
