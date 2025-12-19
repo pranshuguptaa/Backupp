@@ -18,7 +18,7 @@ from core.image_parser import ImageParser
 from core.mapper import InvoiceMapper
 from report_db.calculate_extraction import setup_database, process_files
 from report_db.generate_pdf_report import generate_pdf_report
-from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR
+from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, DATA_DIR
 
 # Configure logging
 logging.basicConfig(
@@ -48,7 +48,7 @@ image_parser = ImageParser()
 invoice_mapper = InvoiceMapper()
 
 # Counter file to track the next ID
-COUNTER_FILE = Path(__file__).parent / "data" / ".file_counter"
+COUNTER_FILE = DATA_DIR / ".file_counter"
 
 
 def get_next_file_id() -> int:

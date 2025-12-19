@@ -6,9 +6,15 @@ All configuration in one place
 import os
 from pathlib import Path
 
-# Base paths
-BASE_DIR = Path(__file__).parent.parent.parent  # backend/config/settings.py -> ocr-system/
-DATA_DIR = BASE_DIR / "data"
+# Base paths - Docker-aware configuration
+# Check if running in Docker (mounted volume exists at /app/data)
+if Path("/app/data").exists():
+    DATA_DIR = Path("/app/data")
+    BASE_DIR = Path("/app")
+else:
+    # Local development - use root level data folder
+    BASE_DIR = Path(__file__).parent.parent.parent  # backend/config/settings.py -> ocr-system/
+    DATA_DIR = BASE_DIR / "data"
 
 # Data directories
 INPUT_DIR = DATA_DIR / "input"
@@ -23,7 +29,7 @@ for directory in [INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, PROCESSED_DIR]:
 # OCR Configuration
 OCR_CONFIG = {
     "model_name": "minicpm-v",  # Ollama model for OCR
-    "ollama_url": "http://localhost:11434",
+    "ollama_url": os.getenv("OLLAMA_URL", "http://localhost:11434"),
     "temperature": 0.1,  # Low temperature for deterministic output
     "max_retries": 3,
 }
@@ -31,7 +37,7 @@ OCR_CONFIG = {
 # Mapper Configuration
 MAPPER_CONFIG = {
     "model_name": "llama3.2",  # Llama model for mapping
-    "ollama_url": "http://localhost:11434",
+    "ollama_url": os.getenv("OLLAMA_URL", "http://localhost:11434"),
     "temperature": 0.1,
     "schema_path": None,  # Optional: path to JSON schema
 }

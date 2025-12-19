@@ -91,7 +91,7 @@ class ImageParser:
                     response = requests.post(
                         f"{self.ollama_url}/api/generate",
                         json=payload,
-                        timeout=120
+                        timeout=300  # Increased for CPU-based processing
                     )
                     
                     if response.status_code == 200:

@@ -5,16 +5,19 @@ import psycopg2
 from decimal import Decimal
 from pathlib import Path
 
-# Database Credentials
+# Database Credentials - Use environment variables for Docker compatibility
 DB_PARAMS = {
-    "host": "localhost",
-    "database": "postgres",  
-    "user": "postgres",
-    "password": "payas@2000"
+    "host": os.getenv("DB_HOST", "localhost"),
+    "database": os.getenv("DB_NAME", "postgres"),
+    "user": os.getenv("DB_USER", "postgres"),
+    "password": os.getenv("DB_PASSWORD", "payas@2000")
 }
 
-# Use absolute path for INPUT_FOLDER
-INPUT_FOLDER = Path(__file__).parent.parent / "data" / "json_output"
+# Import JSON_OUTPUT_DIR from settings for consistent path management
+import sys
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from config.settings import JSON_OUTPUT_DIR
+INPUT_FOLDER = JSON_OUTPUT_DIR
 
 TEMPLATE = {
   "company_details": {
