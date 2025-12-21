@@ -40,3 +40,11 @@ Thumbs.db
 
 # Environment variables
 .env
+.env.production
+.env.local
+.env.*.local
+
+# AWS credentials and keys
+*.pem
+*.ppk
+aws-credentials.txt

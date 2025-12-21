@@ -67,6 +67,19 @@ services:
       - ollama-models:/root/.ollama
     networks:
       - app-network
+    environment:
+      - OLLAMA_NUM_PARALLEL=1 # Process one request at a time for better performance
+      - OLLAMA_MAX_LOADED_MODELS=2 # Keep both models in memory
+      - OLLAMA_FLASH_ATTENTION=true # Enable flash attention for faster processing
+      - OLLAMA_HOST=0.0.0.0:11434
+    deploy:
+      resources:
+        limits:
+          cpus: '8' # Reserve 8 of 10 CPUs for Ollama
+          memory: 6G # Reserve 6 GB RAM
+        reservations:
+          cpus: '4' # Minimum 4 CPUs guaranteed
+          memory: 4G # Minimum 4 GB RAM guaranteed
     healthcheck:
       test: [ "CMD", "ollama", "list" ]
       interval: 30s

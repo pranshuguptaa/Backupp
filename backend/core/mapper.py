@@ -107,8 +107,8 @@ REMEMBER: Return ONLY the JSON object. No explanations before or after. Start wi
                     "temperature": self.temperature,
                     "stream": False,
                     "options": {
-                        "num_predict": 8192,  # Doubled from 4096 to handle larger invoices
-                        "num_ctx": 8192       # Increase context window as well
+                        "num_predict": 6000,  # Optimized for speed while handling large invoices
+                        "num_ctx": 6000       # Match context window
                     }
                 }
                 
