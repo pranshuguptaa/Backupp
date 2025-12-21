@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # OCR Invoice Processing System - Startup Script
-# This script starts all required services for the application
+# This script starts the backend and frontend services locally
 
 set -e  # Exit on error
 
@@ -18,12 +18,12 @@ NC='\033[0m' # No Color
 
 # Function to check if a command exists
 command_exists() {
-    command -v "$1" >/dev/null 2>&1
+    command -v "$1" > /dev/null 2>&1
 }
 
 # Function to check if a port is in use
 port_in_use() {
-    lsof -i :"$1" >/dev/null 2>&1
+    lsof -i :"$1" > /dev/null 2>&1
 }
 
 echo "📋 Step 1: Checking Prerequisites..."
@@ -38,78 +38,18 @@ else
     exit 1
 fi
 
-# Check Docker
-if command_exists docker; then
-    echo -e "${GREEN}✓${NC} Docker found"
-else
-    echo -e "${RED}✗${NC} Docker not found. Please install Docker"
-    echo "   Visit: https://www.docker.com/products/docker-desktop"
-    exit 1
-fi
-
-# Check Docker Compose
-if command_exists docker-compose || docker compose version >/dev/null 2>&1; then
-    echo -e "${GREEN}✓${NC} Docker Compose found"
-else
-    echo -e "${RED}✗${NC} Docker Compose not found"
-    exit 1
-fi
-
 # Check Ollama
 if command_exists ollama; then
     echo -e "${GREEN}✓${NC} Ollama found"
 else
     echo -e "${RED}✗${NC} Ollama not found. Please install Ollama"
+    echo "   Visit: https://ollama.ai"
     exit 1
 fi
 
-# Check PostgreSQL (for reports - separate from Odoo's DB)
-if command_exists psql || brew services list | grep -q postgresql; then
-    echo -e "${GREEN}✓${NC} PostgreSQL available"
-else
-    echo -e "${YELLOW}⚠${NC} PostgreSQL not found. Install with: brew install postgresql"
-fi
-
 echo ""
-echo "🐳 Step 2: Starting Docker Services (Odoo + CRM)..."
+echo "🚀 Step 2: Starting Services..."
 echo "-----------------------------------"
-
-# Start Docker services
-if docker ps | grep -q "odoo_crm"; then
-    echo -e "${GREEN}✓${NC} Docker containers already running"
-else
-    echo "Starting Odoo and PostgreSQL containers..."
-    docker-compose up -d
-    
-    echo "Waiting for Odoo to initialize (30 seconds)..."
-    sleep 30
-    
-    if docker ps | grep -q "odoo_crm"; then
-        echo -e "${GREEN}✓${NC} Odoo CRM running on http://localhost:8069"
-    else
-        echo -e "${RED}✗${NC} Failed to start Docker containers"
-        echo "Check with: docker-compose logs"
-        exit 1
-    fi
-fi
-
-echo ""
-echo "🚀 Step 3: Starting Other Services..."
-echo "-----------------------------------"
-
-# Start PostgreSQL (for reports - separate from Odoo)
-if ! port_in_use 5432; then
-    echo "Starting PostgreSQL (for reports)..."
-    if command_exists brew; then
-        brew services start postgresql 2>/dev/null || true
-        sleep 2
-        echo -e "${GREEN}✓${NC} PostgreSQL started"
-    else
-        echo -e "${YELLOW}⚠${NC} PostgreSQL not running. Start manually if needed."
-    fi
-else
-    echo -e "${GREEN}✓${NC} PostgreSQL already running on port 5432"
-fi
 
 # Start Ollama (if not running)
 if ! port_in_use 11434; then
@@ -123,7 +63,7 @@ fi
 
 # Check required Ollama models
 echo ""
-echo "📦 Step 4: Checking Ollama Models..."
+echo "📦 Step 3: Checking Ollama Models..."
 echo "-----------------------------------"
 
 MODELS_NEEDED=("minicpm-v" "llama3.2")
@@ -138,7 +78,7 @@ done
 
 # Kill existing processes on required ports
 echo ""
-echo "🔧 Step 5: Preparing Ports..."
+echo "🔧 Step 4: Preparing Ports..."
 echo "-----------------------------------"
 
 if port_in_use 8000; then
@@ -160,7 +100,7 @@ mkdir -p logs
 
 # Start Backend
 echo ""
-echo "🎯 Step 6: Starting Backend (FastAPI)..."
+echo "🎯 Step 5: Starting Backend (FastAPI)..."
 echo "-----------------------------------"
 cd "$(dirname "$0")"
 
@@ -182,7 +122,7 @@ fi
 
 # Start Frontend
 echo ""
-echo "🌐 Step 7: Starting Frontend..."
+echo "🌐 Step 6: Starting Frontend..."
 echo "-----------------------------------"
 
 cd frontend
@@ -203,7 +143,7 @@ fi
 
 # Verify backend API
 echo ""
-echo "✅ Step 8: Verification..."
+echo "✅ Step 7: Verification..."
 echo "-----------------------------------"
 
 sleep 1
@@ -225,12 +165,6 @@ echo "📍 Access Points:"
 echo "   Frontend:        http://localhost:8080"
 echo "   Backend API:     http://localhost:8000"
 echo "   API Docs:        http://localhost:8000/docs"
-echo "   Odoo CRM:        http://localhost:8069"
-echo "   Odoo Credentials: admin / admin"
-echo ""
-echo "🐳 Docker Services:"
-echo "   Odoo:            Running"
-echo "   PostgreSQL (DB): Running"
 echo ""
 echo "🔧 Service PIDs:"
 echo "   Backend:  $BACKEND_PID"
@@ -239,15 +173,13 @@ echo ""
 echo "📝 Logs:"
 echo "   Backend:  logs/backend.log"
 echo "   Frontend: logs/frontend.log"
-echo "   Docker:   docker-compose logs"
 echo ""
 echo "🛑 To stop all services, run:"
 echo "   ./stop.sh"
 echo ""
 echo "📊 Check service status:"
-echo "   docker-compose ps"
 echo "   lsof -i :8000  # Backend"
 echo "   lsof -i :8080  # Frontend"
-echo "   lsof -i :8069  # Odoo"
+echo "   lsof -i :11434 # Ollama"
 echo ""
 echo "=================================================="
