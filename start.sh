@@ -125,10 +125,8 @@ echo ""
 echo "🌐 Step 6: Starting Frontend..."
 echo "-----------------------------------"
 
-cd frontend
-python3 -m http.server 8080 > ../logs/frontend.log 2>&1 &
+python3 -m http.server 8080 --directory frontend > logs/frontend.log 2>&1 &
 FRONTEND_PID=$!
-cd ..
 sleep 2
 
 # Check if frontend started successfully

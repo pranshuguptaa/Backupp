@@ -19,6 +19,7 @@ from core.mapper import InvoiceMapper
 from report_db.calculate_extraction import setup_database, process_files
 from report_db.generate_pdf_report import generate_pdf_report
 from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, DATA_DIR
+from utils.file_utils import sanitize_filename, get_unique_filename, find_json_file, extract_order_number
 
 # Configure logging
 logging.basicConfig(
@@ -86,12 +87,12 @@ async def upload_and_process(file: UploadFile = File(...)):
     Process:
     1. Save file with auto-incrementing numeric name
     2. Extract text via OCR
-    3. Map to JSON structure
+    3. Map to JSON structure (saved with invoice/order number as filename)
     4. Calculate confidence score
     5. Store in database
     
     Returns:
-        HTTP 200 OK with file ID
+        HTTP 200 OK with file ID and invoice number
     """
     try:
         # Get next file ID
@@ -142,6 +143,15 @@ async def upload_and_process(file: UploadFile = File(...)):
         
         logger.info("✓ Mapping complete")
         
+        # Extract invoice number from mapped data
+        invoice_number = extract_order_number(mapped_data)
+        if invoice_number:
+            sanitized_invoice = sanitize_filename(invoice_number)
+            logger.info(f"Invoice number: {invoice_number} (filename: {sanitized_invoice})")
+        else:
+            sanitized_invoice = str(file_id)
+            logger.warning(f"No invoice number found, using file_id: {file_id}")
+        
         # Step 3: Calculate confidence score and store in database
         logger.info("Step 3/3: Calculating confidence score...")
         
@@ -160,12 +170,17 @@ async def upload_and_process(file: UploadFile = File(...)):
             logger.info("✓ Score calculated and stored in database")
             
             # NOW retrieve the score that was just committed
-            cur = conn.cursor()
-            json_file_path = str((JSON_OUTPUT_DIR / f"{file_id}.json").resolve())
-            cur.execute("SELECT score FROM json_confidence_scores WHERE file_path = %s", (json_file_path,))
-            result = cur.fetchone()
-            confidence_score = float(result[0]) if result else 0.0
-            logger.info(f"Retrieved confidence score: {confidence_score}%")
+            # Find the actual JSON file that was created (using invoice number)
+            json_file = find_json_file(sanitized_invoice, JSON_OUTPUT_DIR)
+            if json_file:
+                json_file_path = str(json_file.resolve())
+                cur = conn.cursor()
+                cur.execute("SELECT score FROM json_confidence_scores WHERE file_path = %s", (json_file_path,))
+                result = cur.fetchone()
+                confidence_score = float(result[0]) if result else 0.0
+                logger.info(f"Retrieved confidence score: {confidence_score}%")
+            else:
+                logger.warning(f"JSON file not found for invoice: {sanitized_invoice}")
             
             # Generate PDF report
             report_path = generate_pdf_report()
@@ -178,12 +193,13 @@ async def upload_and_process(file: UploadFile = File(...)):
         
         logger.info(f"Pipeline completed for file ID: {file_id}")
         
-        # Return HTTP 200 OK with file ID and confidence score
+        # Return HTTP 200 OK with file ID, invoice number, and confidence score
         return JSONResponse(
             status_code=status.HTTP_200_OK,
             content={
                 "message": "Processing completed successfully",
                 "file_id": file_id,
+                "invoice_number": invoice_number if invoice_number else str(file_id),
                 "confidence_score": confidence_score
             }
         )
@@ -199,33 +215,32 @@ async def upload_and_process(file: UploadFile = File(...)):
 
 
 @app.get("/api/get-json/{file_id}")
-async def get_json(file_id: int):
+async def get_json(file_id: str):
     """
-    API 2: Get JSON file by ID
+    API 2: Get JSON file by ID or invoice number
     
     Args:
-        file_id: Numeric ID of the file
+        file_id: Numeric ID or invoice/order number
     
     Returns:
         JSON data from the processed file
     """
     try:
-        # Construct JSON filename
-        json_filename = f"{file_id}.json"
-        json_path = JSON_OUTPUT_DIR / json_filename
+        # Try to find the JSON file (supports both numeric IDs and invoice numbers)
+        json_file = find_json_file(file_id, JSON_OUTPUT_DIR)
         
-        if not json_path.exists():
+        if not json_file:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"JSON file not found for ID: {file_id}"
+                detail=f"JSON file not found for identifier: {file_id}"
             )
         
         # Read JSON file
-        async with aiofiles.open(json_path, 'r', encoding='utf-8') as f:
+        async with aiofiles.open(json_file, 'r', encoding='utf-8') as f:
             json_content = await f.read()
             data = json.loads(json_content)
         
-        logger.info(f"Retrieved JSON for file ID: {file_id}")
+        logger.info(f"Retrieved JSON for identifier: {file_id} (file: {json_file.name})")
         
         return JSONResponse(
             status_code=status.HTTP_200_OK,
@@ -249,38 +264,70 @@ async def get_json(file_id: int):
 
 
 @app.put("/api/edit-json/{file_id}")
-async def edit_json(file_id: int, updated_data: dict = Body(...)):
+async def edit_json(file_id: str, updated_data: dict = Body(...)):
     """
     API 3: Edit JSON file
     
     Args:
-        file_id: Numeric ID of the file
+        file_id: Numeric ID or invoice/order number
         updated_data: Updated JSON data
     
     Returns:
-        HTTP 200 OK
+        HTTP 200 OK with updated filename
     """
     try:
-        # Construct JSON filename
-        json_filename = f"{file_id}.json"
-        json_path = JSON_OUTPUT_DIR / json_filename
+        # Find the existing JSON file
+        json_file = find_json_file(file_id, JSON_OUTPUT_DIR)
         
-        if not json_path.exists():
+        if not json_file:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"JSON file not found for ID: {file_id}"
+                detail=f"JSON file not found for identifier: {file_id}"
             )
         
-        # Write updated JSON
-        async with aiofiles.open(json_path, 'w', encoding='utf-8') as f:
-            await f.write(json.dumps(updated_data, indent=2, ensure_ascii=False))
+        original_filename = json_file.name
         
-        logger.info(f"Updated JSON for file ID: {file_id}")
+        # Extract the new order number from updated data
+        new_order_no = extract_order_number(updated_data)
         
-        # Return HTTP 200 OK
+        # Determine the new filename
+        if new_order_no:
+            new_base_filename = sanitize_filename(new_order_no)
+        else:
+            # Keep the original filename if no order number
+            new_base_filename = json_file.stem
+        
+        # Check if filename should change
+        if new_base_filename != json_file.stem:
+            # Order number changed, need to rename the file
+            new_filename = get_unique_filename(JSON_OUTPUT_DIR, new_base_filename, '.json')
+            new_json_path = JSON_OUTPUT_DIR / new_filename
+            
+            # Write to new file
+            async with aiofiles.open(new_json_path, 'w', encoding='utf-8') as f:
+                await f.write(json.dumps(updated_data, indent=2, ensure_ascii=False))
+            
+            # Delete old file
+            json_file.unlink()
+            
+            logger.info(f"Renamed JSON file: {original_filename} → {new_filename}")
+            result_filename = new_filename
+        else:
+            # Same filename, just update content
+            async with aiofiles.open(json_file, 'w', encoding='utf-8') as f:
+                await f.write(json.dumps(updated_data, indent=2, ensure_ascii=False))
+            
+            logger.info(f"Updated JSON for identifier: {file_id} (file: {original_filename})")
+            result_filename = original_filename
+        
+        # Return HTTP 200 OK with filename info
         return JSONResponse(
             status_code=status.HTTP_200_OK,
-            content={"message": "JSON updated successfully"}
+            content={
+                "message": "JSON updated successfully",
+                "filename": result_filename,
+                "renamed": result_filename != original_filename
+            }
         )
     
     except HTTPException:

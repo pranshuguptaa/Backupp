@@ -10,6 +10,7 @@ from typing import Dict, Any, Optional
 from pathlib import Path
 
 from config.settings import MAPPER_CONFIG, JSON_OUTPUT_DIR
+from utils.file_utils import sanitize_filename, get_unique_filename, extract_order_number
 
 logger = logging.getLogger(__name__)
 
@@ -211,10 +212,24 @@ REMEMBER: Return ONLY the JSON object. No explanations before or after. Start wi
                 return None
             
             if save_output:
-                # Save JSON file
-                output_filename = f"{text_path.stem.replace('_data', '')}.json"
+                # Extract order number from the mapped data
+                order_no = extract_order_number(structured_data)
+                
+                # Generate filename based on order number or fallback
+                if order_no:
+                    # Sanitize the order number for use as filename
+                    base_filename = sanitize_filename(order_no)
+                    logger.info(f"Using order number as filename: {base_filename}")
+                else:
+                    # Ultimate fallback: use the original numeric ID from text filename
+                    base_filename = text_path.stem.replace('_data', '')
+                    logger.warning(f"No order number found, using fallback filename: {base_filename}")
+                
+                # Ensure filename is unique
+                output_filename = get_unique_filename(JSON_OUTPUT_DIR, base_filename, '.json')
                 output_path = JSON_OUTPUT_DIR / output_filename
                 
+                # Save JSON file
                 with open(output_path, 'w', encoding='utf-8') as f:
                     json.dump(structured_data, f, indent=2, ensure_ascii=False)
                 

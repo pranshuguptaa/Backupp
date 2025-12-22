@@ -16,6 +16,7 @@ from config.settings import (
     INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, PROCESSED_DIR,
     PROCESSING_CONFIG, LOGGING_CONFIG
 )
+from utils.file_utils import sanitize_filename, find_json_file, extract_order_number
 
 # Import report_db for confidence scoring and PDF generation
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -108,16 +109,26 @@ class MainController:
             # Step 3: CRM - Sync to Odoo
             if self.crm and self.crm.connected:
                 logger.info("Step 3: Syncing to CRM...")
-                json_filename = f"{image_path.stem}.json"
-                json_path = JSON_OUTPUT_DIR / json_filename
                 
-                sync_result = self.crm.sync_json_file(json_path)
-                
-                if sync_result.get('success'):
-                    result["crm"] = True
-                    logger.info(f"✓ Synced to CRM (Partner ID: {sync_result.get('partner_id')})")
+                # Find the JSON file using the order number
+                order_no = result['order_no']
+                if order_no and order_no != "Unknown":
+                    sanitized_order = sanitize_filename(order_no)
+                    json_file = find_json_file(sanitized_order, JSON_OUTPUT_DIR)
                 else:
-                    logger.warning("✗ CRM sync failed")
+                    # Fallback to numeric ID
+                    json_file = find_json_file(image_path.stem, JSON_OUTPUT_DIR)
+                
+                if json_file:
+                    sync_result = self.crm.sync_json_file(json_file)
+                    
+                    if sync_result.get('success'):
+                        result["crm"] = True
+                        logger.info(f"✓ Synced to CRM (Partner ID: {sync_result.get('partner_id')})")
+                    else:
+                        logger.warning("✗ CRM sync failed")
+                else:
+                    logger.warning(f"✗ JSON file not found for CRM sync: {order_no}")
             else:
                 logger.info("Step 3: CRM sync skipped (disabled or not connected)")
             

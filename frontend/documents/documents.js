@@ -1,5 +1,5 @@
 // Documents Page JavaScript
-const API_BASE_URL = 'https://october-food-floppy-designated.trycloudflare.com';
+const API_BASE_URL = 'https://runs-copyright-cet-karl.trycloudflare.com';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
