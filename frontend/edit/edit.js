@@ -1,5 +1,5 @@
 // Edit Page JavaScript
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'https://october-food-floppy-designated.trycloudflare.com';
 
 // State
 let currentFileId = null;

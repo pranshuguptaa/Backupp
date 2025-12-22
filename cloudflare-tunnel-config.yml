@@ -1,0 +1,29 @@
+tunnel: YOUR_TUNNEL_ID
+credentials-file: /Users/pranshugupta/.cloudflared/YOUR_TUNNEL_ID.json
+
+# Ingress rules - routes traffic to your services
+ingress:
+  # Frontend - main application
+  - hostname: ocr.yourtunnel.com
+    service: http://localhost:80
+    originRequest:
+      noTLSVerify: true
+  
+  # Backend API
+  - hostname: api.yourtunnel.com
+    service: http://localhost:8000
+    originRequest:
+      noTLSVerify: true
+  
+  # Odoo CRM
+  - hostname: crm.yourtunnel.com
+    service: http://localhost:8069
+    originRequest:
+      noTLSVerify: true
+  
+  # Catch-all rule (required)
+  - service: http_status:404
+
+# Optional: Logging configuration
+# loglevel: info
+# transport-loglevel: warn
