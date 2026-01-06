@@ -1,5 +1,5 @@
 // API Configuration
-const API_BASE_URL = 'https://runs-copyright-cet-karl.trycloudflare.com';
+const API_BASE_URL = 'https://illustration-bracelet-voltage-laden.trycloudflare.com';
 
 // State
 let selectedFile = null;
@@ -120,7 +120,8 @@ async function processFile() {
         }
 
         const result = await response.json();
-        currentFileId = result.file_id;
+        const fileId = result.filename || result.invoice_number || result.file_id;
+        currentFileId = fileId;
 
         // Update all steps as completed
         updateStatus(1, 'completed', 'File uploaded successfully');

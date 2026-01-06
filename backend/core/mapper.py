@@ -69,22 +69,50 @@ class InvoiceMapper:
 Invoice Text:
 {raw_text}
 
-CRITICAL JSON FORMATTING RULES:
-1. Return ONLY valid, parseable JSON - no explanations, no markdown, no code blocks
-2. Use null for missing values (NOT the string "null", but actual null)
-3. NO trailing commas after the last item in arrays or objects
-4. ALL strings must use double quotes, not single quotes
-5. Ensure ALL opening braces {{ and brackets [ have matching closing braces }} and brackets ]
-6. Numbers should be unquoted (e.g., 100.50, not "100.50")
-7. Convert all amounts to numbers (remove currency symbols like ₹, $, commas)
-8. Normalize dates to YYYY-MM-DD format
-9. Extract time in HH:MM:SS format if available
-10. Be intelligent about field names (e.g., "Invoice No" or "Bill No" = "order_no")
+--------------------------------------------------------------------------------
+CRITICAL EXTRACTION RULES (Read Carefully):
+1. **INTELLIGENT HEADER INFERENCE**: Text extraction often loses table headers. You must INFER them.
+   - Example input: "1  Drill Machine  2  500.00" -> This is a line item (Sr No, Item, Qty, Amount).
+   - Example input: "Tools Corp  GSTIN: 24ABC..." -> This is Vendor Details.
 
-Required JSON structure (follow this EXACTLY):
+2. **HANDLE MERGED/NOISY TEXT**:
+   - OCR often merges columns (e.g. "3,805.00%618490" or "500.00100.00"). You must SPLIT these intelligently.
+   - Example: "3,805.00%618490" -> This is likely "3,805.00" (Amount) and "618490" (Something else).
+   - Example: "Total 4,490.00" -> Extract "4490.00" as number.
+
+3. **FIELD MAPPING IMPLICATIONS**:
+   - "Invoice No", "Bill No", "Memo No" -> map to `order_no`
+   - "Party Name", "M/s..." -> map to `buyer_name` (if it looks like the customer)
+   - "Total", "Grand Total", "Net Amount" -> map to `financials.total_bill`
+
+4. **DATA TYPE ENFORCEMENT**:
+   - **Amounts/Qty**: MUST be numbers. Remove 'Rs', '$', ',', spaces. (e.g. "1,200.00" -> 1200.00)
+   - **Dates**: Convert to YYYY-MM-DD. (e.g. "25/12/2023" -> "2023-12-25")
+   - **Strings**: Fix capitalization (e.g. "invoice" -> "Invoice").
+
+--------------------------------------------------------------------------------
+FEW-SHOT EXAMPLES (How to handle bad data):
+
+[Example 1 - Merged Columns]
+Input: "1 Hammer 2 50.00100.00"
+Output Line Item: {{ "product_name": "Hammer", "quantity": 2, "total_value": 100.00 }}
+
+[Example 2 - Floating Tax Info]
+Input: "Taxable 500.00  CGST 9% 45.00  SGST 9% 45.00"
+Output Financials: {{ "tax_details": {{ "cgst": 45.00, "sgst": 45.00 }} }}
+
+--------------------------------------------------------------------------------
+REQUIRED JSON STRUCTURE:
 {schema_str}
 
-REMEMBER: Return ONLY the JSON object. No explanations before or after. Start with {{ and end with }}:"""
+FINAL CHECKLIST:
+1. Return ONLY valid parseable JSON.
+2. NO Markdown (do not use ```json).
+3. NO Trailing commas.
+4. Use `null` for missing fields.
+5. All keys must match the schema exactly.
+
+JSON OUTPUT:"""
     
     def map_text_to_json(self, raw_text: str, max_retries: int = 2) -> Optional[Dict[str, Any]]:
         """

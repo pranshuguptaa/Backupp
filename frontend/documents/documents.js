@@ -1,5 +1,5 @@
 // Documents Page JavaScript
-const API_BASE_URL = 'https://runs-copyright-cet-karl.trycloudflare.com';
+const API_BASE_URL = 'https://illustration-bracelet-voltage-laden.trycloudflare.com';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {

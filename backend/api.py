@@ -16,9 +16,10 @@ import aiofiles
 
 from core.image_parser import ImageParser
 from core.mapper import InvoiceMapper
+from core.crm_connector import CRMConnector
 from report_db.calculate_extraction import setup_database, process_files
 from report_db.generate_pdf_report import generate_pdf_report
-from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, DATA_DIR
+from config.settings import INPUT_DIR, OCR_OUTPUT_DIR, JSON_OUTPUT_DIR, DATA_DIR, PROCESSING_CONFIG
 from utils.file_utils import sanitize_filename, get_unique_filename, find_json_file, extract_order_number
 
 # Configure logging
@@ -47,6 +48,7 @@ app.add_middleware(
 # Initialize processing components
 image_parser = ImageParser()
 invoice_mapper = InvoiceMapper()
+crm_connector = CRMConnector() if PROCESSING_CONFIG["auto_sync_crm"] else None
 
 # Counter file to track the next ID
 COUNTER_FILE = DATA_DIR / ".file_counter"
@@ -189,7 +191,28 @@ async def upload_and_process(file: UploadFile = File(...)):
         except Exception as e:
             logger.error(f"Error in score calculation: {e}")
             confidence_score = 0.0
-            conn.close()
+            if 'conn' in locals() and conn:
+                conn.close()
+
+        # Step 4: Sync to CRM
+        crm_status = "Skipped"
+        if crm_connector and crm_connector.connected:
+            logger.info("Step 4/4: Syncing to CRM...")
+            
+            # Find the JSON file using the invoice number or filename
+            json_file = find_json_file(sanitized_invoice, JSON_OUTPUT_DIR)
+            
+            if json_file:
+                sync_result = crm_connector.sync_json_file(json_file)
+                
+                if sync_result.get('success'):
+                    crm_status = "Success"
+                    logger.info(f"✓ Synced to CRM (Partner ID: {sync_result.get('partner_id')})")
+                else:
+                    crm_status = "Failed"
+                    logger.warning("✗ CRM sync failed")
+            else:
+                logger.warning(f"✗ JSON file not found for CRM sync: {sanitized_invoice}")
         
         logger.info(f"Pipeline completed for file ID: {file_id}")
         
@@ -200,6 +223,7 @@ async def upload_and_process(file: UploadFile = File(...)):
                 "message": "Processing completed successfully",
                 "file_id": file_id,
                 "invoice_number": invoice_number if invoice_number else str(file_id),
+                "filename": sanitized_invoice,
                 "confidence_score": confidence_score
             }
         )

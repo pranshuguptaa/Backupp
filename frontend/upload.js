@@ -1,5 +1,5 @@
 // Upload Page JavaScript
-const API_BASE_URL = 'https://runs-copyright-cet-karl.trycloudflare.com';
+const API_BASE_URL = 'http://localhost:8000';
 
 // DOM Elements
 const uploadArea = document.getElementById('uploadArea');
@@ -287,7 +287,8 @@ async function processFile() {
         }
 
         const result = await response.json();
-        const fileId = result.file_id;
+        // Use filename (preferred), invoice number, or fallback to numeric file ID
+        const fileId = result.filename || result.invoice_number || result.file_id;
 
         // Update button to show processing
         uploadBtn.innerHTML = `
@@ -313,7 +314,7 @@ async function processFile() {
         showSuccess('Processing complete! Redirecting to edit page...');
 
         setTimeout(() => {
-            window.location.href = `/edit?id=${fileId}`;
+            window.location.href = `/edit/?id=${fileId}`;
         }, 1500);
 
     } catch (error) {
@@ -337,7 +338,7 @@ function loadExistingFile() {
         return;
     }
 
-    window.location.href = `/edit?id=${fileId}`;
+    window.location.href = `/edit/?id=${fileId}`;
 }
 
 // Helper Functions

@@ -1,5 +1,5 @@
 // Edit Page JavaScript
-const API_BASE_URL = 'https://runs-copyright-cet-karl.trycloudflare.com';
+const API_BASE_URL = 'http://localhost:8000';
 
 // State
 let currentFileId = null;
@@ -123,6 +123,10 @@ function generateForm(data) {
 function createFormSection(title, data, sectionKey) {
     const fields = Object.entries(data).map(([key, value]) => {
         const label = key.replace(/_/g, ' ');
+        const displayValue = (typeof value === 'object' && value !== null)
+            ? JSON.stringify(value).replace(/"/g, '&quot;')
+            : (value || '');
+
         return `
             <div class="form-field">
                 <label class="form-label">${label}</label>
@@ -130,7 +134,7 @@ function createFormSection(title, data, sectionKey) {
                        class="form-input" 
                        data-section="${sectionKey}" 
                        data-key="${key}" 
-                       value="${value || ''}"
+                       value="${displayValue}"
                        placeholder="Enter ${label}">
             </div>
         `;
@@ -364,7 +368,7 @@ function showSuccess(message) {
 function navigateToPrevious() {
     if (currentFileId && currentFileId > 1) {
         const prevId = parseInt(currentFileId) - 1;
-        window.location.href = `/edit?id=${prevId}`;
+        window.location.href = `/edit/?id=${prevId}`;
     } else {
         alert('No previous file available');
     }
@@ -374,7 +378,7 @@ function navigateToNext() {
     if (currentFileId) {
         const nextId = parseInt(currentFileId) + 1;
         // Try to load next file
-        window.location.href = `/edit?id=${nextId}`;
+        window.location.href = `/edit/?id=${nextId}`;
     }
 }
 
@@ -386,7 +390,7 @@ function navigateToId() {
         return;
     }
 
-    window.location.href = `/edit?id=${invoiceId}`;
+    window.location.href = `/edit/?id=${invoiceId}`;
 }
 
 

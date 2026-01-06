@@ -96,7 +96,7 @@ fi
 echo -e "${GREEN}✓${NC} Ports 8000 and 8080 are ready"
 
 # Create logs directory
-mkdir -p logs
+mkdir -p "$(dirname "$0")/logs"
 
 # Start Backend
 echo ""
@@ -125,7 +125,12 @@ echo ""
 echo "🌐 Step 6: Starting Frontend..."
 echo "-----------------------------------"
 
-python3 -m http.server 8080 --directory frontend > logs/frontend.log 2>&1 &
+# Ensure log file exists
+mkdir -p logs
+touch logs/frontend.log
+
+# Run python from current directory, pointing to frontend folder
+python3 -m http.server 8080 --directory "$(pwd)/frontend" > logs/frontend.log 2>&1 &
 FRONTEND_PID=$!
 sleep 2
 
@@ -136,8 +141,11 @@ if port_in_use 8080; then
     echo "   Logs: logs/frontend.log"
 else
     echo -e "${RED}✗${NC} Frontend failed to start. Check logs/frontend.log"
+    echo "   Debug info:"
+    ls -l logs/frontend.log
     exit 1
 fi
+
 
 # Verify backend API
 echo ""

@@ -70,7 +70,7 @@ def update_config():
     import os
     from pathlib import Path
     
-    config_path = Path(__file__).parent / "config" / "settings.py"
+    config_path = Path(__file__).parent / "backend" / "config" / "settings.py"
     
     with open(config_path, 'r') as f:
         content = f.read()
