@@ -386,3 +386,7 @@ sudo service postgresql start   # Linux
 5. **Archive**: Moves processed images to prevent reprocessing
 6. **Quality Report**: Calculates scores and generates PDF (batch mode only)
 
+
+chmod +x fresh_start.sh
+./fresh_start.sh
+
